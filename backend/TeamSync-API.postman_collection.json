@@ -1,0 +1,688 @@
+{
+  "info": {
+    "name": "TeamSync API",
+    "description": "Advanced B2B Project Management SaaS API - Complete REST API collection with authentication, workspace, project, and task management endpoints",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_postman_id": "teamsync-api-v1",
+    "version": "1.0.0"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000/api",
+      "type": "string"
+    },
+    {
+      "key": "accessToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "workspaceId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "projectId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "taskId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "userId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const response = pm.response.json();",
+                  "    if (response.user && response.user._id) {",
+                  "        pm.collectionVariables.set('userId', response.user._id);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"john.doe@example.com\",\n  \"password\": \"SecurePassword123!\",\n  \"name\": \"John Doe\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "register"]
+            },
+            "description": "Register a new user account. Creates OWNER role and default workspace automatically."
+          },
+          "response": []
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const response = pm.response.json();",
+                  "    if (response.accessToken) {",
+                  "        pm.collectionVariables.set('accessToken', response.accessToken);",
+                  "    }",
+                  "    if (response.user && response.user._id) {",
+                  "        pm.collectionVariables.set('userId', response.user._id);",
+                  "    }",
+                  "    if (response.user && response.user.currentWorkspace) {",
+                  "        pm.collectionVariables.set('workspaceId', response.user.currentWorkspace);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"john.doe@example.com\",\n  \"password\": \"SecurePassword123!\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            },
+            "description": "Login with email and password. Returns session cookie and JWT access token."
+          },
+          "response": []
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/logout",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "logout"]
+            },
+            "description": "Logout current user and destroy session."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Session",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/session",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "session"]
+            },
+            "description": "Get current authenticated user session information."
+          },
+          "response": []
+        },
+        {
+          "name": "Google OAuth Login",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/google",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "google"]
+            },
+            "description": "Initiate Google OAuth authentication flow."
+          },
+          "response": []
+        }
+      ],
+      "description": "Authentication endpoints for user registration, login, logout, and OAuth"
+    },
+    {
+      "name": "Workspaces",
+      "item": [
+        {
+          "name": "Create Workspace",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const response = pm.response.json();",
+                  "    if (response.workspace && response.workspace._id) {",
+                  "        pm.collectionVariables.set('workspaceId', response.workspace._id);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Engineering Team\",\n  \"description\": \"Main workspace for engineering projects\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/workspace/create/new",
+              "host": ["{{baseUrl}}"],
+              "path": ["workspace", "create", "new"]
+            },
+            "description": "Create a new workspace with authenticated user as owner."
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Workspaces",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workspace/all",
+              "host": ["{{baseUrl}}"],
+              "path": ["workspace", "all"]
+            },
+            "description": "Get all workspaces where the authenticated user is a member."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Workspace by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workspace/{{workspaceId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["workspace", "{{workspaceId}}"]
+            },
+            "description": "Get detailed information about a specific workspace."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Workspace",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Updated Workspace Name\",\n  \"description\": \"Updated workspace description\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/workspace/update/{{workspaceId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["workspace", "update", "{{workspaceId}}"]
+            },
+            "description": "Update workspace details. Requires OWNER or ADMIN role."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Workspace",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workspace/delete/{{workspaceId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["workspace", "delete", "{{workspaceId}}"]
+            },
+            "description": "Permanently delete a workspace and all associated data. Requires OWNER role."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Workspace Members",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workspace/member/{{workspaceId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["workspace", "member", "{{workspaceId}}"]
+            },
+            "description": "Get all members of a workspace with their roles."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Workspace Analytics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/workspace/analytics/{{workspaceId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["workspace", "analytics", "{{workspaceId}}"]
+            },
+            "description": "Get analytics data for a workspace including project, task, and member statistics."
+          },
+          "response": []
+        },
+        {
+          "name": "Change Member Role",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"role\": \"ADMIN\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/workspace/change/member/role/{{workspaceId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["workspace", "change", "member", "role", "{{workspaceId}}"]
+            },
+            "description": "Change a member's role within the workspace. Requires OWNER role."
+          },
+          "response": []
+        }
+      ],
+      "description": "Workspace management endpoints"
+    },
+    {
+      "name": "Projects",
+      "item": [
+        {
+          "name": "Create Project",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const response = pm.response.json();",
+                  "    if (response.project && response.project._id) {",
+                  "        pm.collectionVariables.set('projectId', response.project._id);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Website Redesign\",\n  \"description\": \"Complete redesign of company website\",\n  \"emoji\": \"🚀\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/project/workspace/{{workspaceId}}/create",
+              "host": ["{{baseUrl}}"],
+              "path": ["project", "workspace", "{{workspaceId}}", "create"]
+            },
+            "description": "Create a new project within a workspace."
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Projects in Workspace",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/project/workspace/{{workspaceId}}/all",
+              "host": ["{{baseUrl}}"],
+              "path": ["project", "workspace", "{{workspaceId}}", "all"]
+            },
+            "description": "Get all projects within a specific workspace."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Project by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/project/{{projectId}}/workspace/{{workspaceId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["project", "{{projectId}}", "workspace", "{{workspaceId}}"]
+            },
+            "description": "Get detailed information about a specific project."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Project",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Updated Project Name\",\n  \"description\": \"Updated project description\",\n  \"emoji\": \"🎨\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/project/{{projectId}}/workspace/{{workspaceId}}/update",
+              "host": ["{{baseUrl}}"],
+              "path": ["project", "{{projectId}}", "workspace", "{{workspaceId}}", "update"]
+            },
+            "description": "Update project details. Requires workspace membership."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Project",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/project/{{projectId}}/workspace/{{workspaceId}}/delete",
+              "host": ["{{baseUrl}}"],
+              "path": ["project", "{{projectId}}", "workspace", "{{workspaceId}}", "delete"]
+            },
+            "description": "Permanently delete a project and all associated tasks."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Project Analytics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/project/{{projectId}}/workspace/{{workspaceId}}/analytics",
+              "host": ["{{baseUrl}}"],
+              "path": ["project", "{{projectId}}", "workspace", "{{workspaceId}}", "analytics"]
+            },
+            "description": "Get analytics data for a project including task statistics and progress metrics."
+          },
+          "response": []
+        }
+      ],
+      "description": "Project management endpoints"
+    },
+    {
+      "name": "Tasks",
+      "item": [
+        {
+          "name": "Create Task",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const response = pm.response.json();",
+                  "    if (response.task && response.task._id) {",
+                  "        pm.collectionVariables.set('taskId', response.task._id);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Implement user authentication\",\n  \"description\": \"Add JWT-based authentication system\",\n  \"status\": \"TODO\",\n  \"priority\": \"HIGH\",\n  \"assignedTo\": \"{{userId}}\",\n  \"dueDate\": \"2025-12-31T23:59:59Z\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/task/project/{{projectId}}/workspace/{{workspaceId}}/create",
+              "host": ["{{baseUrl}}"],
+              "path": ["task", "project", "{{projectId}}", "workspace", "{{workspaceId}}", "create"]
+            },
+            "description": "Create a new task within a project."
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Tasks in Workspace",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/task/workspace/{{workspaceId}}/all?status=IN_PROGRESS&priority=HIGH&page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["task", "workspace", "{{workspaceId}}", "all"],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "IN_PROGRESS",
+                  "description": "Filter by status (TODO, IN_PROGRESS, DONE, CANCELLED)",
+                  "disabled": true
+                },
+                {
+                  "key": "priority",
+                  "value": "HIGH",
+                  "description": "Filter by priority (LOW, MEDIUM, HIGH, URGENT)",
+                  "disabled": true
+                },
+                {
+                  "key": "assignedTo",
+                  "value": "{{userId}}",
+                  "description": "Filter by assignee user ID",
+                  "disabled": true
+                },
+                {
+                  "key": "keyword",
+                  "value": "authentication",
+                  "description": "Search keyword",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Items per page",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Get all tasks in a workspace with optional filters and pagination."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Task by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/task/{{taskId}}/project/{{projectId}}/workspace/{{workspaceId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["task", "{{taskId}}", "project", "{{projectId}}", "workspace", "{{workspaceId}}"]
+            },
+            "description": "Get detailed information about a specific task."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Task",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Updated task title\",\n  \"description\": \"Updated task description\",\n  \"status\": \"IN_PROGRESS\",\n  \"priority\": \"URGENT\",\n  \"assignedTo\": \"{{userId}}\",\n  \"dueDate\": \"2025-12-31T23:59:59Z\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/task/{{taskId}}/project/{{projectId}}/workspace/{{workspaceId}}/update",
+              "host": ["{{baseUrl}}"],
+              "path": ["task", "{{taskId}}", "project", "{{projectId}}", "workspace", "{{workspaceId}}", "update"]
+            },
+            "description": "Update task details including status, priority, and assignee."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Task",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/task/{{taskId}}/workspace/{{workspaceId}}/delete",
+              "host": ["{{baseUrl}}"],
+              "path": ["task", "{{taskId}}", "workspace", "{{workspaceId}}", "delete"]
+            },
+            "description": "Permanently delete a task."
+          },
+          "response": []
+        }
+      ],
+      "description": "Task management endpoints with filtering and search capabilities"
+    },
+    {
+      "name": "Members",
+      "item": [
+        {
+          "name": "Join Workspace",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/member/workspace/:inviteCode/join",
+              "host": ["{{baseUrl}}"],
+              "path": ["member", "workspace", ":inviteCode", "join"],
+              "variable": [
+                {
+                  "key": "inviteCode",
+                  "value": "abc123xyz",
+                  "description": "Workspace invite code"
+                }
+              ]
+            },
+            "description": "Join a workspace using an invite code."
+          },
+          "response": []
+        }
+      ],
+      "description": "Team member management endpoints"
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "Get Current User Profile",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/user/profile",
+              "host": ["{{baseUrl}}"],
+              "path": ["user", "profile"]
+            },
+            "description": "Get current authenticated user profile information."
+          },
+          "response": []
+        },
+        {
+          "name": "Update User Profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Updated Name\",\n  \"profilePicture\": \"https://example.com/avatar.jpg\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/user/profile",
+              "host": ["{{baseUrl}}"],
+              "path": ["user", "profile"]
+            },
+            "description": "Update current user profile information."
+          },
+          "response": []
+        }
+      ],
+      "description": "User profile management endpoints"
+    }
+  ]
+}
